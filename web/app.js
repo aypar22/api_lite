@@ -61,6 +61,7 @@ const TR = {
   'Sign out apps this many days after sign-in': 'Uygulamaların oturumunu girişten şu kadar gün sonra kapat', 'Counted from the sign-in, however often the app is used. Empty never signs them out.': 'Giriş anından itibaren sayılır, uygulama ne kadar kullanılırsa kullanılsın. Boş bırakılırsa hiç kapatılmaz.',
   'Administrators see every shared address book in the RustDesk app': 'Yöneticiler RustDesk uygulamasında tüm paylaşımlı adres defterlerini görsün',
   'Off, the app shows an administrator only the books they own or that are shared with them. Personal address books of other people are never shown.': 'Kapalıyken uygulama yöneticiye yalnızca sahibi olduğu ya da kendisiyle paylaşılan defterleri gösterir. Başkalarının kişisel adres defterleri hiçbir zaman gösterilmez.',
+  'Forget devices not seen for (days)': 'Şu kadar gündür görülmeyen cihazları unut', 'Owned or not, at least 7 days. A device that reports again comes back without an owner. Empty never forgets them.': 'Sahibi olsun olmasın, en az 7 gün. Yeniden rapor veren cihaz sahipsiz olarak geri gelir. Boş bırakılırsa hiç unutulmaz.',
   'Sign out all': 'Hepsini kapat', '{0} sessions ended': '{0} oturum kapatıldı',
   'Sign out all apps and browsers of everyone, except this browser?': 'Herkesin tüm uygulama ve tarayıcı oturumları kapatılsın mı? (Bu tarayıcı hariç)',
   'Sign out all your apps and browsers, except this browser?': 'Tüm uygulama ve tarayıcı oturumlarınız kapatılsın mı? (Bu tarayıcı hariç)',
@@ -1081,7 +1082,7 @@ async function settingsView(main) {
       e.preventDefault();
       const f = new FormData(devForm), strategy = {};
       for (const line of f.get('strategy').split('\n')) { const i = line.indexOf('='); if (i > 0) strategy[line.slice(0, i).trim()] = line.slice(i + 1).trim(); }
-      try { await api('PUT', '/settings', { allow_presets: f.has('allow_presets'), online_lookup: f.has('online_lookup'), admin_books: f.has('admin_books'), log_days: f.get('log_days'), idle_days: f.get('idle_days'), max_days: f.get('max_days'), strategy }); toast(t('Saved')); } catch (ex) { toast(ex.message); }
+      try { await api('PUT', '/settings', { allow_presets: f.has('allow_presets'), online_lookup: f.has('online_lookup'), admin_books: f.has('admin_books'), log_days: f.get('log_days'), idle_days: f.get('idle_days'), max_days: f.get('max_days'), device_days: f.get('device_days'), strategy }); toast(t('Saved')); } catch (ex) { toast(ex.message); }
     } },
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'online_lookup', checked: cfg.online_lookup }), t('Ask ID servers which devices are online')),
       h('p', { class: 'muted hint' }, t('For the dots in the address books this server asks the ID server of each entry, also the servers of other fleets. Off, only devices that report to this server show a state.')),
@@ -1092,6 +1093,7 @@ async function settingsView(main) {
       field(t('Keep logs for (days)'), text('log_days', cfg.log_days, { inputmode: 'numeric' }), t('Empty keeps them forever.')),
       field(t('Sign out apps not used for (days)'), text('idle_days', cfg.idle_days, { inputmode: 'numeric' }), t('Empty never signs them out.')),
       field(t('Sign out apps this many days after sign-in'), text('max_days', cfg.max_days, { inputmode: 'numeric' }), t('Counted from the sign-in, however often the app is used. Empty never signs them out.')),
+      field(t('Forget devices not seen for (days)'), text('device_days', cfg.device_days, { inputmode: 'numeric' }), t('Owned or not, at least 7 days. A device that reports again comes back without an owner. Empty never forgets them.')),
       field(t('Options sent to every device'), h('textarea', { name: 'strategy', class: 'mono', rows: 4, placeholder: 'enable-lan-discovery=N' }, Object.entries(cfg.strategy).map(([k, v]) => k + '=' + v).join('\n')),
         t('One option per line as name=value. An empty value removes the option on the devices.')),
       h('button', { class: 'btn primary', type: 'submit' }, t('Save')));
