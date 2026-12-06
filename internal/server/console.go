@@ -1165,6 +1165,7 @@ func (s *Server) cSettings(c *consoleCtx) {
 		"log_days":      s.st.Setting(keyLogDays),
 		"idle_days":     s.st.Setting(keyIdleDays),
 		"max_days":      s.st.Setting(keyMaxDays),
+		"device_days":   s.st.Setting(keyDeviceDays),
 		"hbbs_cmd":      s.cmdAddr("hbbs"),
 		"hbbr_cmd":      s.cmdAddr("hbbr"),
 		"strategy":      strategyOptions(s.st.Setting(keyStrategy)),
@@ -1230,6 +1231,20 @@ func (s *Server) cSettingsPut(c *consoleCtx) {
 			if c.err(s.st.SetSetting(key, strings.TrimSpace(v))) {
 				return
 			}
+		}
+	}
+	if raw, ok := in["device_days"]; ok {
+		var v string
+		_ = json.Unmarshal(raw, &v)
+		v = strings.TrimSpace(v)
+		if n, err := strconv.Atoi(v); err != nil || n <= 0 {
+			v = ""
+		} else if n < minDeviceDays {
+			c.fail(http.StatusBadRequest, "devices can be forgotten after "+strconv.Itoa(minDeviceDays)+" days of silence at the earliest")
+			return
+		}
+		if c.err(s.st.SetSetting(keyDeviceDays, v)) {
+			return
 		}
 	}
 	for field, key := range map[string]string{"hbbs_cmd": keyHbbsCmd, "hbbr_cmd": keyHbbrCmd} {

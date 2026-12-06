@@ -761,3 +761,25 @@ func TestAdminSeesAllBooksInApp(t *testing.T) {
 		t.Fatalf("setting off again: got %d books", n)
 	}
 }
+
+func TestPruneSilentDevices(t *testing.T) {
+	h := newHarness(t)
+	h.user("ada", true)
+	tok := h.login("ada") // claims device 100200300 for ada
+	cut := time.Now().Unix() - 90*86400
+	if n := h.st.PruneDevices(cut); n != 0 {
+		t.Fatalf("a device claimed just now must stay, %d forgotten", n)
+	}
+	if _, err := h.st.DB().Exec("UPDATE devices SET last_seen = 0, first_seen = first_seen - 100*86400"); err != nil {
+		t.Fatal(err)
+	}
+	if n := h.st.PruneDevices(cut); n != 1 {
+		t.Fatalf("an owned device silent for 100 days must be forgotten, %d forgotten", n)
+	}
+	if _, err := h.st.Device("100200300"); err == nil {
+		t.Fatal("the device must be gone")
+	}
+	if code, _, _ := h.call("POST", "/api/currentUser", tok, nil); code != 401 {
+		t.Fatalf("the app on a forgotten device must be signed out, got %d", code)
+	}
+}

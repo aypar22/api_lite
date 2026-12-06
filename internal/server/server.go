@@ -90,6 +90,8 @@ const (
 	keyMaxDays = "session_max_days"
 	// keyAdminBooks set to "1" lets administrators see and manage every shared address book in the RustDesk app (the console always does).
 	keyAdminBooks = "admin_books_in_app"
+	// keyDeviceDays forgets devices that have not reported for this many days (empty = never).
+	keyDeviceDays = "device_idle_days"
 	// Where hbbs and hbbr take administration commands.
 	keyHbbsCmd = "hbbs_cmd_addr"
 	keyHbbrCmd = "hbbr_cmd_addr"
@@ -360,7 +362,8 @@ func (n *nonceSet) seen(nonce string) bool {
 }
 
 // Maintain runs periodic housekeeping until the process exits: logs older
-// than the configured retention are removed.
+// than the configured retention are removed, and so are devices that stayed
+// silent for longer than the configured time.
 func (s *Server) Maintain() {
 	for {
 		if days, _ := strconv.Atoi(s.st.Setting(keyLogDays)); days > 0 {
@@ -368,6 +371,15 @@ func (s *Server) Maintain() {
 				log.Printf("removed %d log rows older than %d days", n, days)
 			}
 		}
+		if days, _ := strconv.Atoi(s.st.Setting(keyDeviceDays)); days >= minDeviceDays {
+			if n := s.st.PruneDevices(time.Now().Unix() - int64(days)*86400); n > 0 {
+				log.Printf("forgot %d devices that did not report for %d days", n, days)
+			}
+		}
 		time.Sleep(time.Hour)
 	}
 }
+
+// minDeviceDays is the shortest time after which silent devices may be forgotten:
+// a laptop that stays closed over a holiday must not disappear.
+const minDeviceDays = 7
