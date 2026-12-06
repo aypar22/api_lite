@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Settings: "Forget devices not seen for (days)" (`device_idle_days`, at
+  least 7). Devices that stayed silent that long are forgotten, owned or
+  not, once an hour; the app on them is signed out. A device that reports
+  again comes back without an owner. Empty (the default) never forgets.
 - Devices: sort by owner or by group. Devices without an owner (or
   group) come last.
 - Settings: "Administrators see every shared address book in the RustDesk app"
