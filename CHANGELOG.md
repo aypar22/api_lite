@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Devices: sort by owner or by group. Devices without an owner (or
+  group) come last.
 - Settings: "Administrators see every shared address book in the RustDesk app"
   (`admin_books_in_app`, off by default). The console already showed them;
   now an administrator's app can too, with full control. Personal address
