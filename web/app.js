@@ -883,7 +883,10 @@ async function devicesView(main) {
   const paint = () => {
     const q = dev.q.trim().toLowerCase();
     const name = d => (d.hostname || d.id).toLowerCase(), byName = (a, b) => name(a).localeCompare(name(b), lang, { numeric: true });
-    const sorts = { status: (a, b) => (b.online - a.online) || byName(a, b), name: byName, seen: (a, b) => b.last_seen - a.last_seen };
+    const sorts = { status: (a, b) => (b.online - a.online) || byName(a, b), name: byName, seen: (a, b) => b.last_seen - a.last_seen,
+      // Devices without an owner (or group) go last, so the ones that have one stay together at the top.
+      owner: (a, b) => (!a.user - !b.user) || String(a.user || '').localeCompare(String(b.user || ''), lang, { numeric: true }) || byName(a, b),
+      group: (a, b) => (!a.group - !b.group) || String(a.group || '').localeCompare(String(b.group || ''), lang, { numeric: true }) || byName(a, b) };
     const shown = devices.filter(d => (dev.status === 'all' || d.online === (dev.status === 'on'))
       && (!q || [d.id, d.hostname, d.username, d.os, d.user, d.group, d.note, d.last_ip].some(v => String(v || '').toLowerCase().includes(q)))).sort(sorts[dev.sort] || sorts.status);
     list.replaceChildren(...(shown.length ? shown.map(row) : [h('div', { class: 'empty' }, h('span', null, devices.length ? h('b', null, t('Nothing matches the filter'))
@@ -894,7 +897,7 @@ async function devicesView(main) {
   main.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'head' }, h('h1', null, t('Devices')), h('span', { class: 'muted' }, `${devices.length} ${t('devices')}, ${on} ${t('online')}`),
     seg(dev.status, [['all', t('All')], ['on', t('Online')], ['off', t('Offline')]], v => { dev.status = v; paint(); }),
     h('select', { class: 'sort', 'aria-label': t('Sort'), onchange: e => { dev.sort = e.target.value; localStorage.setItem('rdl-dev-sort', dev.sort); paint(); } },
-      [['status', 'Online first'], ['name', 'Name'], ['seen', 'Last seen']].map(([v, l]) => h('option', { value: v, selected: dev.sort === v }, t(l)))),
+      [['status', 'Online first'], ['name', 'Name'], ['owner', 'Owner'], ['group', 'Group'], ['seen', 'Last seen']].map(([v, l]) => h('option', { value: v, selected: dev.sort === v }, t(l)))),
     h('input', { class: 'search', type: 'search', placeholder: t('Search devices'), 'aria-label': t('Search devices'), value: dev.q, oninput: e => { dev.q = e.target.value; paint(); } })), tools, list));
   paint();
 }
