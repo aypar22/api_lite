@@ -88,6 +88,8 @@ const (
 	keyIdleDays = "session_idle_days"
 	// keyMaxDays signs out RustDesk apps this many days after they signed in, however often they are used (empty = never).
 	keyMaxDays = "session_max_days"
+	// keyAdminBooks set to "1" lets administrators see and manage every shared address book in the RustDesk app (the console always does).
+	keyAdminBooks = "admin_books_in_app"
 	// Where hbbs and hbbr take administration commands.
 	keyHbbsCmd = "hbbs_cmd_addr"
 	keyHbbrCmd = "hbbr_cmd_addr"

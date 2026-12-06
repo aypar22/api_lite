@@ -1161,6 +1161,7 @@ func (s *Server) cSettings(c *consoleCtx) {
 		"public_url":    s.st.Setting(keyPublicURL),
 		"allow_presets": s.st.Setting(keyAllowPresets) == "1",
 		"online_lookup": s.st.Setting(keyOnlineLookup) != "0",
+		"admin_books":   s.st.Setting(keyAdminBooks) == "1",
 		"log_days":      s.st.Setting(keyLogDays),
 		"idle_days":     s.st.Setting(keyIdleDays),
 		"max_days":      s.st.Setting(keyMaxDays),
@@ -1198,6 +1199,15 @@ func (s *Server) cSettingsPut(c *consoleCtx) {
 			v = "1"
 		}
 		if c.err(s.st.SetSetting(keyAllowPresets, v)) {
+			return
+		}
+	}
+	if raw, ok := in["admin_books"]; ok {
+		v := "0"
+		if string(raw) == "true" {
+			v = "1"
+		}
+		if c.err(s.st.SetSetting(keyAdminBooks, v)) {
 			return
 		}
 	}

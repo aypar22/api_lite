@@ -727,3 +727,37 @@ func TestSearchIndex(t *testing.T) {
 		t.Fatalf("all=1 must do nothing for a regular user: %s", got)
 	}
 }
+
+func TestAdminSeesAllBooksInApp(t *testing.T) {
+	h := newHarness(t)
+	root, bob := h.user("root", true), h.user("bob", false)
+	_ = root
+	guid, err := h.st.CreateAB(bob.ID, "Bob's team", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.st.PersonalAB(bob.ID); err != nil {
+		t.Fatal(err)
+	}
+	tok := h.login("root")
+	profiles := func() []any {
+		_, _, v := h.call("POST", "/api/ab/shared/profiles?current=1&pageSize=100", tok, nil)
+		return v.(map[string]any)["data"].([]any)
+	}
+	if n := len(profiles()); n != 0 {
+		t.Fatalf("setting off: an administrator must not see other people's books in the app, got %d", n)
+	}
+	_ = h.st.SetSetting("admin_books_in_app", "1")
+	data := profiles()
+	if len(data) != 1 || data[0].(map[string]any)["guid"] != guid || data[0].(map[string]any)["rule"] != float64(3) {
+		t.Fatalf("setting on: want bob's shared book with full control, got %v", data)
+	}
+	// Personal books of other people stay private.
+	if code, _, _ := h.call("POST", "/api/ab/peers?current=1&pageSize=10&ab="+guid, tok, nil); code != 200 {
+		t.Fatalf("administrator must open the shared book, got %d", code)
+	}
+	_ = h.st.SetSetting("admin_books_in_app", "0")
+	if n := len(profiles()); n != 0 {
+		t.Fatalf("setting off again: got %d books", n)
+	}
+}

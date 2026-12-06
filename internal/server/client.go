@@ -307,6 +307,9 @@ func (s *Server) handleOIDCAuthQuery(w http.ResponseWriter, r *http.Request) {
 // abRule returns the caller's rule on the address book in the path, or writes the error.
 func (s *Server) abRule(c *clientCtx, guid string, need int) (*store.AddressBook, bool) {
 	b, err := s.st.AB(guid, c.user.ID)
+	if err == nil && !b.Personal && s.adminSeesAllBooks(c.user) {
+		b.Rule = store.RuleFull
+	}
 	if err != nil || b.Rule == store.RuleNone {
 		c.fail(http.StatusNotFound, "Address book not found")
 		return nil, false
@@ -343,8 +346,26 @@ func (s *Server) handleABPersonal(c *clientCtx) {
 	writeJSON(c.w, http.StatusOK, map[string]string{"guid": guid})
 }
 
+// adminSeesAllBooks tells whether this user is an administrator and the setting
+// that shows every shared address book in the RustDesk app is on. Personal
+// address books of other people stay private either way.
+func (s *Server) adminSeesAllBooks(u *store.User) bool {
+	return u.IsAdmin && s.st.Setting(keyAdminBooks) == "1"
+}
+
 func (s *Server) handleABShared(c *clientCtx) {
-	books, err := s.st.ABsFor(c.user.ID)
+	var books []*store.AddressBook
+	var err error
+	if s.adminSeesAllBooks(c.user) {
+		books, err = s.st.AllABs(c.user.ID)
+		for _, b := range books {
+			if !b.Personal {
+				b.Rule = store.RuleFull
+			}
+		}
+	} else {
+		books, err = s.st.ABsFor(c.user.ID)
+	}
 	if c.err(err) {
 		return
 	}
