@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Settings: "Administrators see every shared address book in the RustDesk app"
+  (`admin_books_in_app`, off by default). The console already showed them;
+  now an administrator's app can too, with full control. Personal address
+  books of other people stay private.
+- Sessions: "Sign out all" ends every app and browser session at once
+  (API tokens stay), except the browser that asks.
 - Settings, Devices and logs: "Sign out apps this many days after sign-in"
   (`session_max_days`). A RustDesk app session is ended that many days
   after it signed in, however often the app is used. Empty (the default)
