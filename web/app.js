@@ -59,6 +59,8 @@ const TR = {
   'Clear': 'Temizle', 'Everyone in {0}': '{0} grubundaki herkes', 'People': 'Kişiler',
   'Sign out apps not used for (days)': 'Şu kadar gün kullanılmayan uygulamaların oturumunu kapat', 'Empty never signs them out.': 'Boş bırakılırsa hiç kapatılmaz.',
   'Sign out apps this many days after sign-in': 'Uygulamaların oturumunu girişten şu kadar gün sonra kapat', 'Counted from the sign-in, however often the app is used. Empty never signs them out.': 'Giriş anından itibaren sayılır, uygulama ne kadar kullanılırsa kullanılsın. Boş bırakılırsa hiç kapatılmaz.',
+  'Administrators see every shared address book in the RustDesk app': 'Yöneticiler RustDesk uygulamasında tüm paylaşımlı adres defterlerini görsün',
+  'Off, the app shows an administrator only the books they own or that are shared with them. Personal address books of other people are never shown.': 'Kapalıyken uygulama yöneticiye yalnızca sahibi olduğu ya da kendisiyle paylaşılan defterleri gösterir. Başkalarının kişisel adres defterleri hiçbir zaman gösterilmez.',
   'Sign out all': 'Hepsini kapat', '{0} sessions ended': '{0} oturum kapatıldı',
   'Sign out all apps and browsers of everyone, except this browser?': 'Herkesin tüm uygulama ve tarayıcı oturumları kapatılsın mı? (Bu tarayıcı hariç)',
   'Sign out all your apps and browsers, except this browser?': 'Tüm uygulama ve tarayıcı oturumlarınız kapatılsın mı? (Bu tarayıcı hariç)',
@@ -1076,10 +1078,12 @@ async function settingsView(main) {
       e.preventDefault();
       const f = new FormData(devForm), strategy = {};
       for (const line of f.get('strategy').split('\n')) { const i = line.indexOf('='); if (i > 0) strategy[line.slice(0, i).trim()] = line.slice(i + 1).trim(); }
-      try { await api('PUT', '/settings', { allow_presets: f.has('allow_presets'), online_lookup: f.has('online_lookup'), log_days: f.get('log_days'), idle_days: f.get('idle_days'), max_days: f.get('max_days'), strategy }); toast(t('Saved')); } catch (ex) { toast(ex.message); }
+      try { await api('PUT', '/settings', { allow_presets: f.has('allow_presets'), online_lookup: f.has('online_lookup'), admin_books: f.has('admin_books'), log_days: f.get('log_days'), idle_days: f.get('idle_days'), max_days: f.get('max_days'), strategy }); toast(t('Saved')); } catch (ex) { toast(ex.message); }
     } },
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'online_lookup', checked: cfg.online_lookup }), t('Ask ID servers which devices are online')),
       h('p', { class: 'muted hint' }, t('For the dots in the address books this server asks the ID server of each entry, also the servers of other fleets. Off, only devices that report to this server show a state.')),
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'admin_books', checked: cfg.admin_books }), t('Administrators see every shared address book in the RustDesk app')),
+      h('p', { class: 'muted hint' }, t('Off, the app shows an administrator only the books they own or that are shared with them. Personal address books of other people are never shown.')),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'allow_presets', checked: cfg.allow_presets }), t('Let installations enrol themselves')),
       h('p', { class: 'muted hint' }, t('A custom RustDesk client can name its owner, group and address book (preset options). Leave off unless you deploy such clients.')),
       field(t('Keep logs for (days)'), text('log_days', cfg.log_days, { inputmode: 'numeric' }), t('Empty keeps them forever.')),
