@@ -1,0 +1,24 @@
+name: Build binaries
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Tests (a failure is reported but does not stop the build)
+        run: make test
+        continue-on-error: true
+      - run: make release VERSION="custom-$(date +%Y%m%d)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binaries
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/SHA256SUMS
