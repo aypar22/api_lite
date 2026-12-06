@@ -137,6 +137,22 @@ func (s *Store) DeleteDevice(id string) error {
 	return err
 }
 
+// PruneDevices forgets the devices, owned or not, that have not reported since
+// the given unix time, and signs out the RustDesk apps on them. A device that
+// was only just claimed (it has not reported yet) counts from the claim. A
+// device that reports again is added again, without an owner. It returns how
+// many devices were forgotten.
+func (s *Store) PruneDevices(before int64) int64 {
+	const stale = "MAX(last_seen, first_seen) < ?"
+	_, _ = s.db.Exec("DELETE FROM tokens WHERE kind = 'client' AND device_id IN (SELECT id FROM devices WHERE "+stale+")", before)
+	res, err := s.db.Exec("DELETE FROM devices WHERE "+stale, before)
+	if err != nil {
+		return 0
+	}
+	n, _ := res.RowsAffected()
+	return n
+}
+
 // ConnAudit is one remote session into a device.
 type ConnAudit struct {
 	ID        int64  `json:"id"`
