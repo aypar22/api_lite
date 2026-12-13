@@ -367,7 +367,7 @@ async function render() {
         h('div', { class: 'grow' }, h('div', { class: 'trunc' }, state.user.display_name || state.user.username), h('div', { class: 'sub muted trunc' }, state.user.is_admin ? t('Administrator') : state.user.email)),
         h('button', { class: 'icon-btn', title: t('Sign out'), 'aria-label': t('Sign out'), onclick: signOut }, icon('out')))),
     main,
-    h('nav', { class: 'tabbar', 'aria-label': 'Main' }, items.filter(n => n.id !== 'sessions').map(link))));
+    h('nav', { class: 'tabbar', 'aria-label': 'Main' }, items.map(link))));
   const views = { books: booksView, devices: devicesView, users: usersView, sessions: sessionsView, logs: logsView, settings: settingsView };
   try { await (views[view] || booksView)(main); } catch (ex) { main.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'empty' }, h('b', null, ex.message)))); }
 }
