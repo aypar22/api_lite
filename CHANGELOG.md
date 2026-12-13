@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Phone layout: the bottom bar links to Sessions as well (it was left out),
+  and long labels are cut with an ellipsis so six tabs fit.
 - Settings: "Forget devices not seen for (days)" (`device_idle_days`, at
   least 7). Devices that stayed silent that long are forgotten, owned or
   not, once an hour; the app on them is signed out. A device that reports
